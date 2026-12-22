@@ -1,0 +1,27 @@
+:root { font: 17px/1.5 system-ui, sans-serif; color: #152631; background: #eef5f2; }
+body { margin: 0; }
+main { max-width: 56rem; margin: auto; padding: 1.5rem 1.2rem; }
+h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); letter-spacing: -.045em; line-height: 1.1; margin: .1em 0; }
+h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
+h3 { font-size: 1rem; margin: 0 0 .5rem; }
+.tag { font-size: .75rem; letter-spacing: .14em; color: #095340; font-weight: 700; margin: 0; }
+.lead { font-size: 1.1rem; margin-top: .4rem; }
+.note { font-size: .85rem; color: #4d5e54; }
+section { padding: 1.1rem 1.35rem; margin: 1rem 0; border-radius: 1rem; background: #fff; border: 1px solid #b3cabe; }
+label { display: block; font-size: .85rem; margin-bottom: .3rem; }
+textarea { box-sizing: border-box; width: 100%; padding: .6rem; border: 1px solid #8aa89a; border-radius: .5rem; font: .8rem/1.7 ui-monospace, Consolas, monospace; resize: vertical; }
+button { margin: .2rem .5rem .2rem 0; padding: .55rem 1rem; border-radius: .5rem; border: 1px solid #0a644e; background: #0b614c; color: #fff; font: inherit; cursor: pointer; }
+button:disabled { background: #e1eae5; color: #4d5e54; border-color: #b3cabe; cursor: default; }
+#status.warning { font-weight: 700; color: #8a3b00; }
+#totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+#totals[hidden] { display: none; }
+#totals p { margin: 0; padding: .6rem .7rem; border-radius: .6rem; background: #eef5f2; font-size: .8rem; }
+#totals strong { display: block; font-size: 1.8rem; line-height: 1.2; }
+#totals .over { background: #fdf0e3; color: #8a3b00; }
+.charge { margin-top: .8rem; padding: .9rem 1rem; border: 1px solid #b3cabe; border-radius: .7rem; }
+.charge.duplicate { border: 2px solid #c26a1a; }
+dl { display: grid; grid-template-columns: 8rem 1fr; gap: .25rem .8rem; margin: 0 0 .6rem; font-size: .82rem; }
+dt { font-weight: 700; overflow-wrap: anywhere; }
+dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; }
+a { color: #075549; font-size: .85rem; }
+@media (max-width: 36rem) { #totals { grid-template-columns: repeat(2, 1fr); } dl { grid-template-columns: 1fr; } }

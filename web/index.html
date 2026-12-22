@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fee Witness</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <main>
+    <p class="tag">STELLAR TESTNET · READ-ONLY</p>
+    <h1>Fee Witness</h1>
+    <p class="lead">A sponsored Stellar transaction has two hashes and one network fee. Paste what people claimed and see how many fees were really charged, and who paid them.</p>
+
+    <section aria-labelledby="claims-title">
+      <h2 id="claims-title">Submitted claims</h2>
+      <label for="claims">One claim per line: a name, then a transaction hash</label>
+      <textarea id="claims" rows="3" spellcheck="false" autocomplete="off"></textarea>
+      <p class="note">The pre-filled claim names are made up. The hashes are a real Testnet transaction.</p>
+      <button id="verify" type="button" disabled>Verify claims</button>
+      <button id="download" type="button" disabled>Download report</button>
+    </section>
+
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">Reconciliation</h2>
+      <p id="status" role="status">Loading the example claims…</p>
+      <div id="totals" hidden>
+        <p><strong id="claim-count"></strong> claims</p>
+        <p><strong id="charge-count"></strong> network charges</p>
+        <p><strong id="charged"></strong> stroops charged</p>
+        <p class="over"><strong id="per-claim"></strong> stroops if every claim were paid</p>
+      </div>
+      <div id="results"></div>
+    </section>
+
+    <p class="note">For review only. It does not decide who is entitled to reimbursement, and it never signs or moves anything.</p>
+  </main>
+</body>
+</html>
