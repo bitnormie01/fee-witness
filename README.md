@@ -2,6 +2,8 @@
 
 **Audit what your Stellar sponsor account really paid in network fees, and check fee claims against it.**
 
+**Live page (in your browser, no keys, read only):** https://bitnormie01.github.io/fee-witness/
+
 [![Watch the demo](docs/demo/thumbnail.png)](docs/demo/fee-witness-demo.mp4)
 
 https://github.com/user-attachments/assets/c94dcd96-baa6-455c-911b-2cd7b917648a
