@@ -6,7 +6,7 @@
 
 [![Watch the demo](docs/demo/thumbnail.png)](docs/demo/fee-witness-demo.mp4)
 
-https://github.com/user-attachments/assets/c94dcd96-baa6-455c-911b-2cd7b917648a
+https://github.com/user-attachments/assets/3a35a2a1-1017-4300-ac15-42ee980eeaba
 
 Demo video, 2 minutes 7 seconds, synthetic voice. The MP4 is also in [docs/demo/fee-witness-demo.mp4](docs/demo/fee-witness-demo.mp4).
 
