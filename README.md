@@ -1,6 +1,6 @@
 # Fee Witness
 
-**One Stellar network fee can be claimed twice, under two different hashes. Fee Witness shows that it was charged once, and who paid it.**
+**Audit what your Stellar sponsor account really paid in network fees, and check fee claims against it.**
 
 [![Watch the demo](docs/demo/thumbnail.png)](docs/demo/fee-witness-demo.mp4)
 
@@ -10,25 +10,18 @@ Demo video, 96 seconds, narrated. The MP4 is also in [docs/demo/fee-witness-demo
 
 ## The problem
 
-When a transaction is sponsored with a [fee bump](https://developers.stellar.org/docs/build/guides/transactions/fee-bump-transactions), it has two hashes: one for the inner transaction the sender signed, and one for the wrapper the sponsor signed. Horizon answers to both. The network charges one fee, to the sponsor.
-
-So two people can each file a truthful receipt for the same charge: the team that sent the payment quotes the inner hash, the team that sponsored it quotes the fee-bump hash. A spreadsheet that removes duplicates by hash keeps both rows.
+When a transaction is sponsored with a [fee bump](https://developers.stellar.org/docs/build/guides/transactions/fee-bump-transactions), the sponsor pays the fee for someone else, and the transaction has two hashes: the inner one the sender signed and the wrapper the sponsor signed. Horizon answers to both. So the sender and the sponsor can each file a truthful receipt for the same charge, and a spreadsheet that removes duplicates by hash keeps both rows. A sponsor also has no single list of what it paid for whom: its account history mixes the fees it paid with transactions it merely took part in.
 
 ## Who it is for
 
-Finance and operations people at grant programs, payout services and wallets that sponsor fees for others, and anyone who reimburses or books network fees from receipts that more than one party can submit.
+Finance and operations people at grant programs, payout services and wallets that sponsor fees for others, and anyone reimbursing network fees from receipts that more than one party can submit.
 
 ## What it does
 
-Give it up to 20 claims, each a name and a Testnet transaction hash. It:
-
-- looks up every hash on Horizon and recomputes both hashes from the signed envelope,
-- groups claims that point at the same charge,
-- shows the fee the network charged, the account that paid it and the payments inside,
-- compares that with what paying every claim would cost, and flags the duplicates for review,
-- exports a JSON report that is byte-identical for the same claims and chain data.
-
-It is read-only. It does not decide who is entitled to reimbursement.
+- **Sponsor audit.** Give a sponsor account and a date range. It reads every transaction, keeps the fees that account paid (failed transactions included), and totals them by source account and operation type.
+- **Claim matching.** Add a CSV of claims (`claimant,hash` and optionally `stroops` or `xlm`), up to 1,000 rows. Each row is matched to a charge under either hash and flagged: duplicate, claimed amount differs, not paid by this sponsor, outside the dates, or not found. Fees nobody claimed are listed too.
+- **Export** to CSV or JSON. The same question on the same chain data gives the same bytes.
+- **Testnet and Mainnet**, read-only. It runs entirely in the browser; the claim file is never uploaded. It does not decide who is entitled to reimbursement.
 
 ## How to run
 
@@ -39,60 +32,66 @@ npm ci
 npm run demo
 ```
 
-Open <http://127.0.0.1:4173> and press **Verify claims**. You should see 2 claims, 1 network charge, 300 stroops charged, and 600 stroops if every claim were paid.
+Open <http://127.0.0.1:4173> and press **Try the sample**. You should see 7 claims, 5 flagged, 5 fees paid (1100 stroops), one of them on a failed transaction, and one fee nobody claimed. **Open the sample without the network** shows the same from records saved in the repository.
 
 | Command | What it does |
 |---|---|
-| `npm run demo` | Web page at 127.0.0.1:4173 (`PORT` changes the port) |
-| `npm run check -- <hash> <hash>` | Reconcile any Testnet hashes in the terminal (`--json` for the full report) |
-| `npm run proof:live` | Check that Testnet still matches the recorded example |
-| `npm run proof:fresh` | Create your own sponsored payment on Testnet and reconcile it |
-| `npm test` | Tests, offline |
-| `npm run typecheck` | Strict TypeScript check |
+| `npm run demo` | Build and serve the page at 127.0.0.1:4173 (`PORT` changes the port) |
+| `npm run build` | Static site in `dist/`, for any static host |
+| `npm run audit -- --sponsor G... --from 2026-12-01 --to 2026-12-31 [--claims file.csv] [--network public] [--json] [--csv]` | The same audit in a terminal |
+| `npm run proof:live` | Check that Testnet still matches the saved sample |
+| `npm run sample:new [-- out.json]` | Build a new sponsor history on Testnet with throwaway keys |
+| `npm test`, `npm run typecheck` | Offline tests, strict TypeScript check |
 
 ## Check it on Testnet
 
-The recorded example is one fee-bump transaction in ledger 6372709 with two payments (1.25 and 2.5 XLM). Its facts are in [`proof/testnet.json`](proof/testnet.json).
+The sample sponsor is [`GD2J2JPJGCOLVLPW3POS57ZEKNV3E4GA6SMKPPCCSQ3NZQP52ENJNCXC`](https://horizon-testnet.stellar.org/accounts/GD2J2JPJGCOLVLPW3POS57ZEKNV3E4GA6SMKPPCCSQ3NZQP52ENJNCXC/transactions?include_failed=true), created for this project with made-up claimants. Its records are saved in [`web/sample.json`](web/sample.json).
 
-| Reference | Hash |
+| Transaction | Hash |
 |---|---|
-| Inner | [`f9466083ee99a678683dbfad4ca356f7803ac7f557687a094daa6cec1cd35997`](https://horizon-testnet.stellar.org/transactions/f9466083ee99a678683dbfad4ca356f7803ac7f557687a094daa6cec1cd35997) |
-| Fee bump | [`63657f1e689ae3ad213013b03c398adb3dad97a8c00646c66d8d6ede25bef5c5`](https://horizon-testnet.stellar.org/transactions/63657f1e689ae3ad213013b03c398adb3dad97a8c00646c66d8d6ede25bef5c5) |
+| Sponsored payment, inner | [`6eb245c153a4aa00ea4ec5f34dd135063efe3caf3d53ce91f535d97b51db7e0b`](https://horizon-testnet.stellar.org/transactions/6eb245c153a4aa00ea4ec5f34dd135063efe3caf3d53ce91f535d97b51db7e0b) |
+| The same charge, fee bump | [`3b5a4616bf4ad426eaf89efb128325833ea5c3294aa34e791603ead11ad151df`](https://horizon-testnet.stellar.org/transactions/3b5a4616bf4ad426eaf89efb128325833ea5c3294aa34e791603ead11ad151df) |
+| Failed on chain, fee still charged | [`356743ed066b16f8b3af213e4069aba3c6bcbb96cb465471c6adad57a1ff0d0e`](https://horizon-testnet.stellar.org/transactions/356743ed066b16f8b3af213e4069aba3c6bcbb96cb465471c6adad57a1ff0d0e) |
+| Not sponsored (sender paid) | [`d0c5decfba53674d59bfd82f6490e6baebff75ac558e88494bb038ca88890c75`](https://horizon-testnet.stellar.org/transactions/d0c5decfba53674d59bfd82f6490e6baebff75ac558e88494bb038ca88890c75) |
 
-Testnet is reset from time to time, and a reset erases these. To make your own:
-
-```sh
-npm run proof:fresh
-npm run demo -- proof/fresh.json
-```
-
-`proof:fresh` generates three throwaway keys in memory, funds them with [Friendbot](https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot), sends a new sponsored payment and prints both hashes. No key is written to disk.
+[Testnet is reset from time to time](https://developers.stellar.org/docs/networks), which erases these. The page then says so and shows the saved records, labelled as saved. To make a new history: `npm run sample:new`, then `npm run demo` after `npm run build -- proof/fresh.json` (or write straight to `web/sample.json`).
 
 ## How it works
 
 ```
-claims ──> Horizon GET /transactions/{hash} ──> decode envelope XDR ──> group by outer hash ──> report
+sponsor + dates ─> Horizon account history ─┐
+                                            ├─> decode each envelope XDR ─> one row per charge ─> match claims ─> report
+claim hashes ────> Horizon /transactions ───┘
 ```
 
 | File | Role |
 |---|---|
-| [`src/reconcile.ts`](src/reconcile.ts) | Validates claims, checks each record, groups by charge |
-| [`src/horizon.ts`](src/horizon.ts) | The only network read: fixed origin, no redirects, 10 s timeout |
-| [`src/site.ts`](src/site.ts) | Loopback web server: Host and Origin checks, 8 KB body limit, strict CSP |
+| [`src/charge.ts`](src/charge.ts) | Recomputes both hashes from the signed envelope, checks the fee fields, describes operations |
+| [`src/audit.ts`](src/audit.ts) | Period, matching, flags, totals, CSV and JSON |
+| [`src/claims.ts`](src/claims.ts) | CSV input and spreadsheet-safe CSV output |
+| [`src/horizon.ts`](src/horizon.ts) | The only network reads: two fixed origins, no redirects, timeouts, paging |
+| [`src/web/app.ts`](src/web/app.ts) | The page |
 | [`tools/fresh.ts`](tools/fresh.ts) | The only code that signs or submits; Testnet, throwaway keys |
 
-A record is rejected, and nothing is reported, if its envelope does not hash to what was asked for, its fee fields contradict the envelope, or two lookups of one transaction disagree. A missing or unreachable transaction leaves the whole set unresolved.
+A record whose envelope does not hash to what was asked for, or whose fee fields contradict the envelope, stops the whole audit. A network error does the same: there is no partial report.
 
-The tests in [`tests/`](tests) run against two real Horizon responses captured from the example, plus altered copies of them.
+## Evidence of need
 
-## What is mocked, limited or not done
+**Nobody is known to have asked for this**, and no one has used it. What can be checked is the mechanism:
 
-- The claim names "Disburser" and "Sponsor" are made up. There is no real expense system behind them. The transaction is real Testnet data.
-- Testnet only. Mainnet is not wired in.
-- Ledger number, success and charged fee come from Horizon; they cannot be recomputed from the envelope. The tool trusts one Horizon server for them.
-- It compares hashes you give it. It does not search an account's history for duplicates, keep past claims, or import from accounting software.
-- Only `payment` operations are listed. Other operations are still counted in the fee.
-- No user accounts, hosting or production hardening. The web page is meant for your own machine.
+- Stellar documents [fee bumps](https://developers.stellar.org/docs/build/guides/transactions/fee-bump-transactions) for paying another account's fee, with both hashes resolving.
+- Services offer sponsorship as a feature, for example [OpenZeppelin Relayer](https://docs.openzeppelin.com/relayer/1.5.x/guides/stellar-sponsored-transactions-guide) and [Dfns fee sponsors](https://www.dfns.co/article/fee-sponsor-on-stellar). Neither page describes reconciling what the sponsor paid.
+
+At 100 stroops a fee is tiny, so the case is bookkeeping correctness for high-volume sponsors and Soroban resource fees, not large sums.
+
+## Limits
+
+- Ledger, success and charged fee come from one Horizon server; they cannot be recomputed from the envelope.
+- The sample's claimants are made up, and its history was created by this project.
+- History is read newest first from today, at most 10,000 transactions back to the start date. A busier account, or an old range on an active one, is refused rather than partly audited. Public Horizon servers also rate-limit and keep limited history.
+- Fees are in stroops; no price conversion. Soroban calls are labelled as contract invocations without decoding.
+- A fee is not split between the operations of one transaction.
+- No accounts, stored history or accounting-software integration.
 
 ## Built at
 

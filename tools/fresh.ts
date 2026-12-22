@@ -1,76 +1,90 @@
 /**
- * `npm run proof:fresh`: send a new sponsored payment on Testnet and reconcile both of its hashes.
+ * `npm run sample:new [-- out.json]`: build a sponsor's history on Testnet and record it.
  *
- * The three keypairs are generated in memory, funded by Friendbot and discarded on exit.
+ * Every keypair is generated in memory, funded by Friendbot and discarded on exit.
  * No key is read from or written to disk, and the network is fixed to Testnet.
  */
 import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { Asset, Horizon, Keypair, Networks, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
-import { HORIZON } from '../src/horizon.ts';
-import { exampleClaims, mismatches, type Proof } from '../src/proof.ts';
-import { reconcile, summarize } from '../src/reconcile.ts';
+import { Asset, Horizon, Keypair, Networks, Operation, TransactionBuilder, type xdr } from '@stellar/stellar-sdk';
+import { audit, summarize } from '../src/audit.ts';
+import { parseClaims } from '../src/claims.ts';
+import { horizonSource, NETWORKS } from '../src/horizon.ts';
 
-const AMOUNTS = ['1.2500000', '2.5000000'];
-const OUTPUT = 'proof/fresh.json';
-
-/** Two payments signed by the sender, wrapped in a fee bump signed by the sponsor. */
-export function buildSponsoredPayment(account: ConstructorParameters<typeof TransactionBuilder>[0], sender: Keypair, sponsor: Keypair, recipient: string) {
-  const builder = new TransactionBuilder(account, { fee: '100', networkPassphrase: Networks.TESTNET });
-  for (const amount of AMOUNTS) {
-    builder.addOperation(Operation.payment({ destination: recipient, asset: Asset.native(), amount }));
-  }
-  const inner = builder.setTimeout(180).build();
-  inner.sign(sender);
-  const outer = TransactionBuilder.buildFeeBumpTransaction(sponsor, '200', inner, Networks.TESTNET);
-  outer.sign(sponsor);
-  return { inner, outer };
-}
+const server = new Horizon.Server(NETWORKS.testnet.horizon);
+const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex');
 
 async function friendbot(account: string): Promise<void> {
   const response = await fetch(`https://friendbot.stellar.org/?addr=${account}`, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw Error(`Friendbot returned HTTP ${response.status}; wait a minute and retry`);
 }
 
+/** Submit operations signed by `sender`; when a sponsor is given it pays through a fee bump. */
+async function send(sender: Keypair, sponsor: Keypair | null, operations: xdr.Operation[], mayFail = false) {
+  const builder = new TransactionBuilder(await server.loadAccount(sender.publicKey()),
+    { fee: '100', networkPassphrase: Networks.TESTNET });
+  for (const op of operations) builder.addOperation(op);
+  const inner = builder.setTimeout(180).build();
+  inner.sign(sender);
+  const outer = sponsor ? TransactionBuilder.buildFeeBumpTransaction(sponsor, '200', inner, Networks.TESTNET) : null;
+  if (sponsor) outer!.sign(sponsor);
+  try {
+    await server.submitTransaction(outer ?? inner);
+  } catch (e) {
+    if (!mayFail) throw e;
+  }
+  return { inner: hex(inner.hash()), outer: hex((outer ?? inner).hash()) };
+}
+
 async function main(): Promise<void> {
-  const [sender, sponsor, recipient] = [Keypair.random(), Keypair.random(), Keypair.random()];
-  console.log('Funding three throwaway accounts with Friendbot...');
-  for (const key of [sender, sponsor, recipient]) await friendbot(key.publicKey());
+  const out = process.argv[2] ?? 'proof/fresh.json';
+  const [sponsor, teamA, teamB, teamC, issuer] = Array.from({ length: 5 }, () => Keypair.random());
+  console.log('Funding throwaway accounts with Friendbot…');
+  for (const key of [sponsor, teamA, teamB, teamC, issuer]) await friendbot(key.publicKey());
 
-  const server = new Horizon.Server(HORIZON);
-  const account = await server.loadAccount(sender.publicKey());
-  const { inner, outer } = buildSponsoredPayment(account, sender, sponsor, recipient.publicKey());
-  console.log('Submitting the sponsored payment...');
-  const submitted = await server.submitTransaction(outer);
+  console.log('Submitting sponsored transactions…');
+  const token = new Asset('GRANT', issuer.publicKey());
+  const pay = (to: Keypair, amount: string) =>
+    Operation.payment({ destination: to.publicKey(), asset: Asset.native(), amount });
+  const payments = await send(teamA, sponsor, [pay(teamB, '1.25'), pay(teamC, '2.5')]);
+  const trust = await send(teamB, sponsor, [Operation.changeTrust({ asset: token })]);
+  const data = await send(teamC, sponsor, [Operation.manageData({ name: 'grant-report', value: 'submitted' })]);
+  const created = await send(teamA, sponsor,
+    [Operation.createAccount({ destination: Keypair.random().publicKey(), startingBalance: '2' })]);
+  // More XLM than the account holds: the transaction fails on chain and the sponsor still pays.
+  const failed = await send(teamB, sponsor, [pay(teamA, '1000000')], true);
+  // Nobody sponsored this one: the sender paid its own fee.
+  const own = await send(teamC, null, [pay(teamA, '1')]);
 
-  const proof: Proof = {
-    network: 'stellar-testnet',
-    inner: Buffer.from(inner.hash()).toString('hex'),
-    outer: Buffer.from(outer.hash()).toString('hex'),
-    ledger: submitted.ledger,
-    sender: sender.publicKey(),
-    payer: sponsor.publicKey(),
-    recipient: recipient.publicKey(),
-    principals: ['12500000', '25000000'],
-    fee: '300',
-    bid: outer.fee
+  const claims = [
+    'claimant,hash,stroops',
+    `Team A (sender),${payments.inner},300`,
+    `Sponsor desk,${payments.outer},300`,
+    `Team B,${trust.inner},200`,
+    `Team C,${data.outer},500`,
+    `Team B,${failed.inner},200`,
+    `Team C,${own.outer},100`,
+    `Team A,${'0'.repeat(64)},100`
+  ].join('\n') + '\n';
+
+  const source = horizonSource('testnet');
+  const day = new Date().toISOString().slice(0, 10);
+  const from = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const records = await source.history(sponsor.publicKey(), Date.parse(from), Date.now() + 86_400_000);
+  const ownRecord = await source.transaction(own.outer);
+  const sample = {
+    network: 'testnet', sponsor: sponsor.publicKey(), from, to: day, claims,
+    references: { sponsoredPayment: payments, failed, notSponsored: own.outer, created },
+    records: [...records, ownRecord]
   };
-  const report = await reconcile(exampleClaims(proof));
-  // The charged fee depends on network load, so record what the ledger says.
-  proof.fee = report.charges[0].feeChargedStroops;
-  const wrong = mismatches(report, proof);
-  if (wrong.length) throw Error(`the new receipt does not match what was sent: ${wrong.join(', ')}`);
-  writeFileSync(OUTPUT, JSON.stringify(proof, null, 2) + '\n');
-
-  console.log(`\n${summarize(report)}\n`);
-  console.log(`Inner hash:    ${proof.inner}\nFee-bump hash: ${proof.outer}`);
-  console.log(`\nSaved ${OUTPUT}. Show it in the browser with: npm run demo -- ${OUTPUT}`);
+  const report = await audit({ network: 'testnet', sponsor: sample.sponsor, from, to: day, claims: parseClaims(claims) }, source);
+  if (report.totals.failedCharges !== 1 || report.totals.sponsoredCharges !== 5) {
+    throw Error('The ledger does not show what was submitted');
+  }
+  writeFileSync(out, JSON.stringify(sample, null, 2) + '\n');
+  console.log(`\n${summarize(report)}\n\nSaved ${out}.`);
 }
 
-if (resolve(process.argv[1] ?? '.') === fileURLToPath(import.meta.url)) {
-  main().catch(e => {
-    console.error(`Could not create a fresh receipt: ${e instanceof Error ? e.message : 'unknown error'}`);
-    process.exitCode = 1;
-  });
-}
+main().catch(e => {
+  console.error(`Could not create a new sample: ${e instanceof Error ? e.message : 'unknown error'}`);
+  process.exitCode = 1;
+});

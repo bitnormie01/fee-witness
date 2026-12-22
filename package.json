@@ -1,7 +1,7 @@
 {
   "name": "fee-witness",
-  "version": "0.1.0",
-  "description": "Find the one network fee behind several Stellar transaction hashes, and who paid it.",
+  "version": "0.2.0",
+  "description": "Audit the network fees a Stellar sponsor paid and match fee claims against them.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -9,10 +9,11 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "demo": "node --experimental-strip-types src/main.ts",
-    "check": "node --experimental-strip-types tools/check.ts",
+    "build": "node --experimental-strip-types tools/build.ts",
+    "demo": "npm run build && node --experimental-strip-types tools/serve.ts",
+    "audit": "node --experimental-strip-types tools/audit.ts",
     "proof:live": "node --experimental-strip-types tools/live-check.ts",
-    "proof:fresh": "node --experimental-strip-types tools/fresh.ts",
+    "sample:new": "node --experimental-strip-types tools/fresh.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "22.15.30",
+    "esbuild": "^0.25.5",
     "typescript": "5.8.3"
   }
 }
