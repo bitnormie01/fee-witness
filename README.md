@@ -6,7 +6,7 @@
 
 https://github.com/user-attachments/assets/c94dcd96-baa6-455c-911b-2cd7b917648a
 
-Demo video, 96 seconds, narrated. The MP4 is also in [docs/demo/fee-witness-demo.mp4](docs/demo/fee-witness-demo.mp4).
+Demo video, 2 minutes 7 seconds, synthetic voice. The MP4 is also in [docs/demo/fee-witness-demo.mp4](docs/demo/fee-witness-demo.mp4).
 
 ## The problem
 
