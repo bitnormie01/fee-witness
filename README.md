@@ -2,7 +2,7 @@
 
 **One Stellar network fee can be claimed twice, under two different hashes. Fee Witness shows that it was charged once, and who paid it.**
 
-[![Watch the demo](docs/demo/thumbnail.png)](https://github.com/user-attachments/assets/c94dcd96-baa6-455c-911b-2cd7b917648a)
+[![Watch the demo](docs/demo/thumbnail.png)](docs/demo/fee-witness-demo.mp4)
 
 https://github.com/user-attachments/assets/c94dcd96-baa6-455c-911b-2cd7b917648a
 
