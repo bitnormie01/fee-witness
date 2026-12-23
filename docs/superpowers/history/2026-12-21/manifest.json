@@ -1,0 +1,556 @@
+{
+  "project": "fee-witness",
+  "spec": "docs/superpowers/specs/2026-12-21-fee-witness-design.md",
+  "subsystems": [
+    "core",
+    "proof",
+    "web"
+  ],
+  "tasks": [
+    {
+      "id": "core:1",
+      "subsystem": "core",
+      "title": "Pin runtime and strict checks",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-receipt-core.md",
+      "depends_on": [],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          "package.json",
+          "tsconfig.json",
+          "src/runtime.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/runtime.test.mjs"
+        ]
+      },
+      "provides": [
+        "npm test",
+        "npm run typecheck",
+        "node --experimental-strip-types",
+        "testnetLabel = stellar-testnet"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "node --test tests/runtime.test.mjs && npm run typecheck && node -e \"import('@stellar/stellar-sdk').then(s=>{if(!s.TransactionBuilder||!s.Networks.TESTNET)process.exit(1);console.log('PASS')})\"",
+        "expect": "PASS"
+      },
+      "commit": "chore: pin Fee Witness runtime and Stellar SDK",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:2",
+      "subsystem": "core",
+      "title": "Model and validate the public proof and claims",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-receipt-core.md",
+      "depends_on": [
+        "core:1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "src/public.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/public.test.mjs"
+        ]
+      },
+      "provides": [
+        "type Proof = validated public-only Stellar testnet seed",
+        "type Claim = {id:string;hash:string;fee:string}",
+        "parseProof(raw:unknown):Proof",
+        "parseClaims(raw:unknown, proof:Proof):Claim[]",
+        "stroops(raw:unknown):string",
+        "xlm(raw:unknown):string",
+        "hash(raw:unknown):string",
+        "obj(raw:unknown):Record<string,unknown>"
+      ],
+      "requires": [
+        "testnetLabel = stellar-testnet"
+      ],
+      "gate": {
+        "run": "node --experimental-strip-types --test tests/public.test.mjs && npm run typecheck && printf PASS",
+        "expect": "PASS"
+      },
+      "commit": "feat: validate Fee Witness public proof and claims",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:3",
+      "subsystem": "core",
+      "title": "Decode and validate independently queried receipts",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-receipt-core.md",
+      "depends_on": [
+        "core:2"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "src/receipt.ts"
+        ],
+        "test": [
+          "tests/receipt.test.mjs"
+        ]
+      },
+      "provides": [
+        "type Receipt = independently verified fee bump fact set",
+        "decode(envelope:string):Decoded",
+        "readReceipt(raw:unknown,proof:Proof,decoder?:Decoder):Receipt",
+        "readReceiptForAlias(raw:unknown,proof:Proof,requestedAlias:string,decoder?:Decoder):Receipt"
+      ],
+      "requires": [
+        "type Proof = validated public-only Stellar testnet seed",
+        "obj(raw:unknown):Record<string,unknown>",
+        "stroops(raw:unknown):string",
+        "xlm(raw:unknown):string"
+      ],
+      "gate": {
+        "run": "node --experimental-strip-types --test tests/receipt.test.mjs && npm run typecheck && printf PASS",
+        "expect": "PASS"
+      },
+      "commit": "fix: validate each requested Horizon receipt alias",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:4",
+      "subsystem": "core",
+      "title": "Reconcile aliases and serialize the deterministic journal",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-receipt-core.md",
+      "depends_on": [
+        "core:2",
+        "core:3"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "src/journal.ts"
+        ],
+        "test": [
+          "tests/journal.test.mjs"
+        ]
+      },
+      "provides": [
+        "serialize(raw:unknown,proof:Proof,records:readonly [unknown,unknown],reader?:typeof readReceiptForAlias):string",
+        "endpoint = fixed Horizon testnet origin"
+      ],
+      "requires": [
+        "type Proof = validated public-only Stellar testnet seed",
+        "parseClaims(raw:unknown, proof:Proof):Claim[]",
+        "type Receipt = independently verified fee bump fact set",
+        "readReceiptForAlias(raw:unknown,proof:Proof,requestedAlias:string,decoder?:Decoder):Receipt"
+      ],
+      "gate": {
+        "run": "node --experimental-strip-types --test tests/journal.test.mjs && npm run typecheck && printf PASS",
+        "expect": "PASS"
+      },
+      "commit": "fix: bind Fee Witness journal rows to each lookup alias",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:5",
+      "subsystem": "core",
+      "title": "Fetch fixed Testnet aliases independently",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-receipt-core.md",
+      "depends_on": [
+        "core:2",
+        "core:4"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "src/horizon.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/horizon.test.mjs"
+        ]
+      },
+      "provides": [
+        "lookUp(ref:string,f?:typeof fetch):Promise<unknown>",
+        "verify(raw:unknown,proof:Proof,lookup?:typeof lookUp):Promise<string>"
+      ],
+      "requires": [
+        "type Proof = validated public-only Stellar testnet seed",
+        "parseClaims(raw:unknown, proof:Proof):Claim[]",
+        "serialize(raw:unknown,proof:Proof,records:readonly [unknown,unknown],reader?:typeof readReceiptForAlias):string",
+        "endpoint = fixed Horizon testnet origin",
+        "hash(raw:unknown):string"
+      ],
+      "gate": {
+        "run": "node --experimental-strip-types --test tests/horizon.test.mjs && npm run typecheck && printf PASS",
+        "expect": "PASS"
+      },
+      "commit": "feat: query the two receipt aliases without redirects",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "proof:6",
+      "subsystem": "proof",
+      "title": "Prepare and check three disposable testnet roles",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-testnet-proof.md",
+      "depends_on": [
+        "core:1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "tools/burner.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/burner-guard.test.mjs"
+        ]
+      },
+      "provides": [
+        "type Roles = testnet-only sender, payer, and recipient Keypairs",
+        "roles():Roles",
+        "assertTestnet():Promise<void>",
+        "ack():void",
+        "server = fixed Horizon testnet SDK client"
+      ],
+      "requires": [
+        "node --experimental-strip-types"
+      ],
+      "gate": {
+        "run": "git check-ignore -q .env && node --experimental-strip-types --test tests/burner-guard.test.mjs && npm run typecheck && node --experimental-strip-types tools/burner.ts --ack-disposable-testnet",
+        "expect": "PASS"
+      },
+      "commit": "feat: add isolated disposable testnet role setup",
+      "human_gate": true,
+      "allow_empty": false,
+      "status": "pending",
+      "gate_profile": "wallet"
+    },
+    {
+      "id": "proof:7",
+      "subsystem": "proof",
+      "title": "Fund and verify the three disposable Testnet accounts",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-testnet-proof.md",
+      "depends_on": [
+        "proof:6"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "tools/fund.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/fund-guard.test.mjs"
+        ]
+      },
+      "provides": [
+        "three confirmed project-owned testnet accounts"
+      ],
+      "requires": [
+        "type Roles = testnet-only sender, payer, and recipient Keypairs",
+        "roles():Roles",
+        "assertTestnet():Promise<void>",
+        "ack():void",
+        "server = fixed Horizon testnet SDK client"
+      ],
+      "gate": {
+        "run": "node --experimental-strip-types --test tests/fund-guard.test.mjs && npm run typecheck && node --experimental-strip-types tools/fund.ts --ack-disposable-testnet",
+        "expect": "PASS"
+      },
+      "commit": "feat: gate funding of disposable Stellar testnet accounts",
+      "human_gate": true,
+      "allow_empty": false,
+      "status": "pending",
+      "gate_profile": "faucet"
+    },
+    {
+      "id": "proof:8",
+      "subsystem": "proof",
+      "title": "Reconcile the one original Testnet fee bump and write public evidence",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-testnet-proof.md",
+      "depends_on": [
+        "core:2",
+        "core:3",
+        "core:5",
+        "proof:6",
+        "proof:7"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "tools/seed.ts",
+          "proof/testnet.json"
+        ],
+        "modify": [
+          ".gitignore"
+        ],
+        "test": [
+          "tests/seed-guard.test.mjs"
+        ]
+      },
+      "provides": [
+        "proof/testnet.json = public-only original confirmed seed evidence",
+        "two expected live native Classic payments"
+      ],
+      "requires": [
+        "type Proof = validated public-only Stellar testnet seed",
+        "parseProof(raw:unknown):Proof",
+        "obj(raw:unknown):Record<string,unknown>",
+        "stroops(raw:unknown):string",
+        "verify(raw:unknown,proof:Proof,lookup?:typeof lookUp):Promise<string>",
+        "assertTestnet():Promise<void>",
+        "three confirmed project-owned testnet accounts"
+      ],
+      "gate": {
+        "run": "git check-ignore -q proof/.seed-attempt && git check-ignore -q proof/.seed-send-started && node --experimental-strip-types --test tests/seed-guard.test.mjs && npm run typecheck && node --experimental-strip-types tools/seed.ts --ack-disposable-testnet reconcile",
+        "expect": "PASS: original Testnet proof verified from both committed receipt identifiers"
+      },
+      "commit": "feat: produce verified original Fee Witness testnet evidence",
+      "human_gate": true,
+      "allow_empty": false,
+      "status": "pending",
+      "gate_profile": "deploy"
+    },
+    {
+      "id": "proof:9",
+      "subsystem": "proof",
+      "title": "Provide a separate read-only live dual-alias check",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-testnet-proof.md",
+      "depends_on": [
+        "core:2",
+        "core:5"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "tools/live-check.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/live-check-guard.test.mjs"
+        ]
+      },
+      "provides": [
+        "npm run proof:live = read-only live dual-alias check"
+      ],
+      "requires": [
+        "parseProof(raw:unknown):Proof",
+        "verify(raw:unknown,proof:Proof,lookup?:typeof lookUp):Promise<string>"
+      ],
+      "gate": {
+        "run": "node --experimental-strip-types --test tests/live-check-guard.test.mjs && npm run typecheck && printf PASS",
+        "expect": "PASS"
+      },
+      "commit": "feat: expose separate read-only live proof command",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "web:10",
+      "subsystem": "web",
+      "title": "Serve a safe loopback claim-verification endpoint",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-loopback-web.md",
+      "depends_on": [
+        "core:2",
+        "core:5"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "src/site.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/site.test.mjs"
+        ]
+      },
+      "provides": [
+        "site(proof:Proof|null,verifyFn?:typeof verify,allowedOrigin?:()=>string):Server",
+        "GET /example; POST /verify; GET /; GET /app.mjs; GET /style.css"
+      ],
+      "requires": [
+        "type Proof = validated public-only Stellar testnet seed",
+        "verify(raw:unknown,proof:Proof,lookup?:typeof lookUp):Promise<string>"
+      ],
+      "gate": {
+        "run": "node --experimental-strip-types --test tests/site.test.mjs && npm run typecheck && printf PASS",
+        "expect": "PASS"
+      },
+      "commit": "feat: serve local-only read-only verification with bounded inputs",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "web:11",
+      "subsystem": "web",
+      "title": "Add a testable stale-result and export guard",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-loopback-web.md",
+      "depends_on": [
+        "core:1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "web/verify-state.mjs"
+        ],
+        "modify": [],
+        "test": [
+          "tests/verify-state.test.mjs"
+        ]
+      },
+      "provides": [
+        "makeVerifier(resolve, update):{run(claims), download()}"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "node --test tests/verify-state.test.mjs && printf PASS",
+        "expect": "PASS"
+      },
+      "commit": "feat: prevent overlapping requests from restoring old verified output",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "web:12",
+      "subsystem": "web",
+      "title": "Wire the one-command browser demo and accessible journal",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-loopback-web.md",
+      "depends_on": [
+        "core:2",
+        "web:10",
+        "web:11"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "src/main.ts",
+          "web/index.html",
+          "web/style.css",
+          "web/app.mjs"
+        ],
+        "modify": [
+          "src/site.ts"
+        ],
+        "test": [
+          "tests/demo-ui.test.mjs"
+        ]
+      },
+      "provides": [
+        "npm run demo = loopback Fee Witness UI"
+      ],
+      "requires": [
+        "parseProof(raw:unknown):Proof",
+        "site(proof:Proof|null,verifyFn?:typeof verify,allowedOrigin?:()=>string):Server",
+        "GET /example; POST /verify; GET /; GET /app.mjs; GET /style.css",
+        "makeVerifier(resolve, update):{run(claims), download()}"
+      ],
+      "gate": {
+        "run": "node --experimental-strip-types --test tests/demo-ui.test.mjs tests/verify-state.test.mjs && npm run typecheck && printf PASS",
+        "expect": "PASS"
+      },
+      "commit": "feat: present Fee Witness and download a byte-stable journal",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "web:13",
+      "subsystem": "web",
+      "title": "Separate offline checks from live and browser acceptance",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-loopback-web.md",
+      "depends_on": [
+        "proof:8",
+        "proof:9",
+        "web:12"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "docs/verification.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "docs/verification.md = original proof and live browser protocol"
+      ],
+      "requires": [
+        "proof/testnet.json = public-only original confirmed seed evidence",
+        "npm run proof:live = read-only live dual-alias check",
+        "npm run demo = loopback Fee Witness UI"
+      ],
+      "gate": {
+        "run": "test -s docs/verification.md && npm test && npm run typecheck && npm run proof:live",
+        "expect": "PASS: live original Testnet inclusion and both aliases agree"
+      },
+      "commit": "docs: specify offline, live proof and browser acceptance checks",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "web:14",
+      "subsystem": "web",
+      "title": "Write the schema-locked judge README",
+      "plan": "docs/superpowers/plans/2026-12-21-fee-witness-loopback-web.md",
+      "depends_on": [
+        "proof:8",
+        "proof:9",
+        "web:12",
+        "web:13"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md"
+        ],
+        "test": []
+      },
+      "provides": [
+        "README.md = R1-web-app v1 with event overlay"
+      ],
+      "requires": [
+        "proof/testnet.json = public-only original confirmed seed evidence",
+        "npm run proof:live = read-only live dual-alias check",
+        "npm run demo = loopback Fee Witness UI",
+        "docs/verification.md = original proof and live browser protocol"
+      ],
+      "gate": {
+        "run": "node -e \"const a=require('node:fs').readFileSync('README.md','utf8').split(/\\\\r?\\\\n/); const want=['# Fee Witness','## Demo','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## How it works','## Tech stack','## Run locally','## How to run','## License']; let f=false; const got=a.filter(l=>{if(l.startsWith(String.fromCharCode(96,96,96))){f=!f;return false;} return !f&&/^#{1,2} /.test(l);}); if(a[0]!=='<!-- readme-schema: R1-web-app v1 + event-overlay -->'||JSON.stringify(got)!==JSON.stringify(want))process.exit(1); console.log('PASS')\"",
+        "expect": "PASS"
+      },
+      "commit": "docs: write schema-locked Fee Witness judge README",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    }
+  ]
+}

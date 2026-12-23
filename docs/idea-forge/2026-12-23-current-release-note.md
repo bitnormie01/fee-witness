@@ -1,0 +1,4 @@
+# Historical brief — release scope distinction
+The dated recovered brief describes the original local prototype, not this published static application. Current source base `58f79fc8cc87d1bf8814e1d7b98dc42e2db99d65`: A reviewer enters a sponsor and date range, imports optional fee claims, matches either a canonical fee-bump hash or inner hash to one network charge and exports account-level totals and flags.
+Stellar fee bumps and relayers/fee sponsors already exist. The actual current product reconciles charges paid and both hashes against submitted claims; no claim of unique global market or adoption.
+The original campaign's own local closure reported accepted idea/architecture, but this review did not rerun its candidate tournament. Do not infer a new approved competitive result or historical source-to-current-release identity. See the current-release spec and provenance report.
