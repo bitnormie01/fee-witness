@@ -33,26 +33,26 @@ Money shot: scene S2.
 
 | # | item | how to verify | ✓ |
 |---|---|---|---|
-| 1 | App running | Hosted build, no local server. Open https://bitnormie01.github.io/fee-witness/ and https://github.com/bitnormie01/fee-witness and verify project headings. | |
-| 2 | Demo data | Check the public Testnet example against the README. Confirm the duplicate claim maps to one charge. | |
-| 3 | Wallet state | N/A. Public examples only, no signing or funding. | |
-| 4 | Browser hygiene | New headless context at 1360×765, no login, storage state or extensions. | |
-| 5 | Desktop hygiene | No desktop capture. Check the viewport for private data and notifications. | |
-| 6 | Capture toolchain | See the session card below. Require row 20 before capture. | |
-| 7 | Assets | Text title “Fee Witness”, Full Orbit outro and QR for https://github.com/bitnormie01/fee-witness. No logo or music. | |
+| 1 | App running | Hosted build, no local server. Open https://bitnormie01.github.io/fee-witness/ and https://github.com/bitnormie01/fee-witness and verify project headings. | ✓ |
+| 2 | Demo data | Check the public Testnet example against the README. Confirm the duplicate claim maps to one charge. | ✓ |
+| 3 | Wallet state | N/A. Public examples only, no signing or funding. | ✓ |
+| 4 | Browser hygiene | New headless context at 1360×765, no login, storage state or extensions. | ✓ |
+| 5 | Desktop hygiene | No desktop capture. Check the viewport for private data and notifications. | ✓ |
+| 6 | Capture toolchain | See the session card below. Require row 20 before capture. | ✓ |
+| 7 | Assets | Text title “Fee Witness”, Full Orbit outro and QR for https://github.com/bitnormie01/fee-witness. No logo or music. | ✓ |
 
-Session card · 2026-12-24 · Step 2.5. Rows 9, 11, 16 and 19 passed with Node 22.21, npm 10.9, Python 3.13, over 35 GiB free and FFmpeg 8.1.1 with libx264, AAC and subtitles. Rows 5, 6, 8, 10, 12 and 13 are inapplicable for local headless capture with Kokoro. Row 20 deferred until recorder setup.
+Session card · 2026-12-24 · Step 2.5. Rows 9, 11, 16 and 19 passed with Node 22.21, npm 10.9, Python 3.13, over 35 GiB free and FFmpeg 8.1.1 with libx264, AAC and subtitles. Rows 5, 6, 8, 10, 12 and 13 are inapplicable for local headless capture with Kokoro. Row 20 subsequently passed with Chromium 161.0.8219.4 and Playwright FFmpeg.
 
 ## 3 — Shot list
 
 | id | title | seconds | visual (route/action/window) | narration cue | driver | wallet verbs | gate assertion | retakes | take |
 |---|---|---|---|---|---|---|---|---|---|
-| S0 | Fee Witness | 6.3 | showCard title | S0 Two people submit… | recorder | — | Project and claim visible | 3 | |
-| S1 | Open a sponsor audit | 18.9 | Open the sample without the network and show the saved history label | S1 A sponsor pays… | recorder | — | Recorded sponsor example loaded | 3 | |
-| S2 | Two hashes, one charge | 25.6 | Trace the duplicate flag to its matching charge and inspect both hashes | S2 The sender signs… | recorder | — | the duplicate claim maps to one charge | 3 | |
-| S3 | A failed payment can cost money | 18.9 | Inspect the failed transaction and fee totals in the audit | S3 There is another… | recorder | — | Failed transaction with fee visible | 3 | |
-| S4 | Export the findings | 12.6 | Show CSV and JSON export controls and README audit scope | S4 Export the findings… | recorder | — | Export options visible | 3 | |
-| S5 | Try it yourself | 5.8 | showCard outro | S5 The repository includes… | recorder | — | Full Orbit and repository QR visible | 3 | |
+| S0 | Fee Witness | 6.3 | showCard title | S0 Two people submit… | recorder | — | Project and claim visible | 3 | 1 |
+| S1 | Open a sponsor audit | 18.9 | Open the sample without the network and show the saved history label | S1 A sponsor pays… | recorder | — | Recorded sponsor example loaded | 3 | 1 |
+| S2 | Two hashes, one charge | 25.6 | Trace the duplicate flag to its matching charge and inspect both hashes | S2 The sender signs… | recorder | — | the duplicate claim maps to one charge | 3 | 1 |
+| S3 | A failed payment can cost money | 18.9 | Inspect the failed transaction and fee totals in the audit | S3 There is another… | recorder | — | Failed transaction with fee visible | 3 | 1 |
+| S4 | Export the findings | 12.6 | Show CSV and JSON export controls and README audit scope | S4 Export the findings… | recorder | — | Export options visible | 3 | 1 |
+| S5 | Try it yourself | 5.8 | showCard outro | S5 The repository includes… | recorder | — | Full Orbit and repository QR visible | 3 | 1 |
 
 ## 4 — Narration script
 
@@ -95,18 +95,18 @@ Cut directly from the title through S1, S2, S3 and S4 to the S5 repository card.
 
 | check | scene(s) | pass/fail | note |
 |---|---|---|---|
-| money shot visible | | | |
-| text legible at 1080p | | | |
-| captions present + synced | | | |
-| no capture yellow border | | | N/A unless a gfxcapture scene exists |
-| no secret / no address that shouldn't be on screen | | | |
-| per-scene duration within budget | | | |
-| total duration within ±10% | | | |
-| audio present, loudness sane | | | |
-| pointer visible at every click | | | |
-| title and captions clear of the product | | | |
-| narration matches the recorded result | | | |
-| page errors reviewed (each listed with a verdict) | | | |
+| money shot visible | S2 | pass | Verified against the public sample or linked Testnet evidence |
+| text legible at 1080p | S0–S5 | pass | Reviewed scene frames and browser screenshots |
+| captions present + synced | S0–S5 | pass | Sentence clips and SRT checked against the script |
+| no capture yellow border | S0–S5 | N/A | Browser capture only |
+| no secret / no address that shouldn't be on screen | S0–S5 | pass | Public examples and public identifiers only |
+| per-scene duration within budget | S0–S5 | pass | Actual seconds in order: 6.4, 19.0, 25.7, 19.0, 12.7, 5.9 |
+| total duration within ±10% | S0–S5 | pass | 88.6 seconds |
+| audio present, loudness sane | S0–S5 | pass | AAC 48 kHz, -14.8 LUFS |
+| pointer visible at every click | S0–S5 | pass | Recorder pointer used for app interactions |
+| title and captions clear of the product | S0–S5 | pass | Framed layout |
+| narration matches the recorded result | S0–S5 | pass | Claims checked against the captured results |
+| page errors reviewed (each listed with a verdict) | S0–S5 | pass | No page errors |
 
 ## 7 — Publish block
 
@@ -127,3 +127,11 @@ Cut directly from the title through S1, S2, S3 and S4 to the S5 repository card.
 | date | event | by |
 |---|---|---|
 | 2026-12-24 | scripted | demo-studio |
+| 2026-12-24 | approved | Project owner in chat, including Kokoro af_heart |
+| 2026-12-24 | pre-flight verified | Demo Studio, six headless scene checks passed |
+| 2026-12-24 | narrated (kokoro-onnx full, af_heart) | Demo Studio |
+| 2026-12-24 | recorded (6/6 scenes) | Demo Studio |
+| 2026-12-24 | assembled | Demo Studio |
+| 2026-12-24 | finished (I=-14.8 LUFS) | Demo Studio |
+| 2026-12-24 | rehearsed (silent preview) | Demo Studio |
+| 2026-12-24 | QC passed [residuals:  human watch and listening pending] | Demo Studio |

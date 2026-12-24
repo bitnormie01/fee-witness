@@ -1,0 +1,85 @@
+{
+  "title": "Fee Witness",
+  "baseUrl": "https://bitnormie01.github.io/fee-witness/",
+  "viewport": {
+    "width": 1360,
+    "height": 765
+  },
+  "layout": "framed",
+  "targetSeconds": 90,
+  "disclosures": [
+    "Public Stellar Testnet examples and prior results",
+    "synthetic voice Kokoro af_heart",
+    "no sped-up footage"
+  ],
+  "scenes": [
+    {
+      "id": "s0",
+      "title": "Fee Witness",
+      "minSeconds": 6.3,
+      "retakes": 3,
+      "sentences": [
+        "Two people submit different receipts for one fee.",
+        "Would your spreadsheet catch it?"
+      ]
+    },
+    {
+      "id": "s1",
+      "title": "Open a sponsor audit",
+      "minSeconds": 18.9,
+      "retakes": 3,
+      "sentences": [
+        "A sponsor pays network fees on behalf of other accounts.",
+        "At the end of the month, someone needs to reconcile the claims.",
+        "This saved Testnet example uses invented claimant names.",
+        "Watch what happens when the receipts have different identifiers."
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Two hashes, one charge",
+      "minSeconds": 25.6,
+      "retakes": 3,
+      "sentences": [
+        "The sender signs the inner transaction.",
+        "The sponsor wraps it and signs the outer transaction to cover the fee.",
+        "Each has its own hash, so a spreadsheet would keep both rows.",
+        "Fee Witness matches both references to the same charge.",
+        "The duplicate flag tells the reviewer exactly which claims need a second look."
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "A failed payment can cost money",
+      "minSeconds": 18.9,
+      "retakes": 3,
+      "sentences": [
+        "There is another trap in the totals.",
+        "A payment can fail and still cost the sponsor a fee.",
+        "Dropping every failed transaction would understate the bill.",
+        "Check who actually paid each charge before adding it to the sponsor’s total."
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Export the findings",
+      "minSeconds": 12.6,
+      "retakes": 3,
+      "sentences": [
+        "Export the findings and keep the flagged claims for review.",
+        "The audit can show what the network charged.",
+        "Your team still decides who qualifies for reimbursement."
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Try it yourself",
+      "minSeconds": 5.8,
+      "retakes": 3,
+      "sentences": [
+        "The repository includes the sample history and the code that matches receipts."
+      ]
+    }
+  ],
+  "generatedFrom": "docs/demo/2026-12-24-demo-script.md@sha256:b58210de06186e0e9825df4cba052a57fd452113f6ef169bc4f6b77b417eb7fe"
+}
